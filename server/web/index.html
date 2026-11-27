@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandwise Admin</title>
+<style>
+:root{--bg:#050505;--panel:#101010;--panel2:#151515;--ink:#f4f4f4;--mute:#929292;--line:#282522;--ac:#ff8a24;--ac2:#ffad5c;--bad:#ff705e;--good:#ffc06d;--chip:#211a14}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 18% -15%,#27170b 0,transparent 34%),radial-gradient(circle at 95% 0%,#201207 0,transparent 25%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,"Segoe UI",sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:32px 32px}
+header{height:72px;padding:0 32px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(8,11,18,.78);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:11px}.brandmark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),#ffd08c);box-shadow:0 8px 30px rgba(255,138,36,.28);font-weight:900;color:#16100a}.brand h1{font-size:17px;margin:0;letter-spacing:.2px}.brand small{display:block;color:var(--mute);font-size:11px;margin-top:-2px}
+#sum{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(17,21,32,.9);color:#bdc5d4;font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:26px 24px 48px;display:grid;gap:18px;position:relative}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.stat{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#141311,#0d0d0d);box-shadow:0 14px 40px rgba(0,0,0,.3)}.stat small{color:var(--mute);text-transform:uppercase;letter-spacing:.09em;font-size:10px}.stat strong{display:block;font-size:26px;margin-top:3px}.stat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px var(--ac);margin-right:8px}
+.tabs{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#0d0d0d;width:max-content;max-width:100%;overflow-x:auto}.tabs button{background:transparent;color:var(--mute);box-shadow:none;padding:9px 16px;white-space:nowrap}.tabs button:hover{color:var(--ink);transform:none}.tabs button.active{background:var(--chip);color:var(--ac);box-shadow:inset 0 0 0 1px rgba(255,138,36,.18)}.tab-panel{display:none}.tab-panel.active{display:grid;gap:16px}
+.p{background:rgba(16,16,16,.96);border:1px solid var(--line);border-radius:16px;padding:18px;overflow-x:auto;box-shadow:0 18px 50px rgba(0,0,0,.24)}h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;margin:0 0 14px;color:#b8b2aa}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase}tbody tr{transition:.15s ease}tbody tr:hover{background:rgba(255,138,36,.05)}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:var(--chip);border:1px solid rgba(255,255,255,.04);font-size:11px}.productive{color:var(--good)!important}.distracting{color:var(--bad)!important}
+select,input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#0b0b0b;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,138,36,.12)}
+button{font:inherit;border:0;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#ff8a24,#ffb45c);color:#17100a;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(255,138,36,.18);transition:.16s ease}button:hover{transform:translateY(-1px);filter:brightness(1.08)}button.g{background:var(--chip);box-shadow:none;color:#d0c8bd;border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row span{flex:1 1 260px;color:#b8c0ce}.row b{font-size:13px}.f{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.days{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.days label{display:flex;align-items:center;gap:5px;color:var(--mute);font-size:12px}.days input{accent-color:var(--ac);padding:0}ul{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}li{padding:8px 10px;border-bottom:1px solid var(--line);color:#b8c0ce}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffb45c;outline-offset:2px}
+#login{position:fixed;inset:0;background:rgba(5,5,5,.96);backdrop-filter:blur(18px);display:grid;place-content:center;z-index:100}
+#login .p{width:min(380px,calc(100vw - 32px));display:grid;gap:12px;padding:28px}.login-logo{text-align:center;font-size:26px;font-weight:900;margin-bottom:4px}.login-logo span{color:var(--ac)}#login input{width:100%;padding:12px}#login button{width:100%;padding:12px}.hidden{display:none!important}
+@media(max-width:850px){header{padding:0 18px}.brand small{display:none}main{padding:18px 14px}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.p{padding:14px}}
+</style></head><body>
+<div id="login" class="hidden"><div class="p"><div class="login-logo"><span>◆</span> Bandwise</div><input id="lu" value="admin" autocomplete="username" aria-label="Username"><input id="lp" type="password" autocomplete="current-password" aria-label="Password"><button id="lb">Sign in</button><div id="lerr" style="color:var(--bad)"></div></div></div>
+<header><div class="brand"><div class="brandmark">B</div><div><h1>Bandwise</h1><small>Network operations</small></div></div><span id="sum"></span></header>
+<main>
+<nav class="tabs" role="tablist" aria-label="Dashboard sections">
+<button class="active" type="button" role="tab" aria-selected="true" data-tab="devices">Devices</button>
+<button type="button" role="tab" aria-selected="false" data-tab="rules">Rules</button>
+<button type="button" role="tab" aria-selected="false" data-tab="categories">Categories</button>
+<button type="button" role="tab" aria-selected="false" data-tab="alerts">Alerts</button>
+<button type="button" role="tab" aria-selected="false" data-tab="activity">Activity</button>
+</nav>
+<div id="notice" role="status" style="color:var(--bad)"></div>
+<section class="tab-panel active" id="tab-devices" role="tabpanel">
+<div class="stats">
+<div class="stat"><small>Devices</small><strong><span class="dot"></span><span id="deviceStat">0</span></strong></div>
+<div class="stat"><small>Active rules</small><strong id="ruleStat">0</strong></div>
+<div class="stat"><small>Recent alerts</small><strong id="alertStat">0</strong></div>
+</div>
+<div class="p"><h2>Devices</h2><table><thead><tr><th>Device</th><th>User</th><th>Status</th><th>Network</th><th>Top apps (estimated split)</th></tr></thead><tbody id="dev"></tbody></table></div>
+</section>
+<section class="tab-panel" id="tab-rules" role="tabpanel">
+<div class="p"><h2>Rules</h2><div id="rules"></div>
+<div class="f" id="tg" aria-label="Apply to machines"></div><p style="color:var(--mute);font-size:13px;margin:6px 0 0">Tick machines to target them. Leave all unticked to apply the rule to every machine.</p>
+<div class="f"><input id="n" placeholder="Rule name"><select id="c"><option>distracting</option><option>neutral</option><option>productive</option></select><input id="processName" placeholder="Optional app (e.g. chrome.exe)">
+<input id="a" type="time" value="09:00" aria-label="From"><input id="b" type="time" value="17:00" aria-label="To">
+<select id="x"><option>throttle</option><option>block</option><option>alert</option></select><input id="l" type="number" value="1" min="0" step="0.5" style="width:80px" aria-label="Limit Mbps">
+<button id="add">Add rule</button></div>
+<div class="days" aria-label="Active weekdays">
+<label><input class="day-select" type="checkbox" value="1">Mon</label><label><input class="day-select" type="checkbox" value="2">Tue</label><label><input class="day-select" type="checkbox" value="3">Wed</label><label><input class="day-select" type="checkbox" value="4">Thu</label><label><input class="day-select" type="checkbox" value="5">Fri</label><label><input class="day-select" type="checkbox" value="6">Sat</label><label><input class="day-select" type="checkbox" value="0">Sun</label>
+<span style="color:var(--mute);font-size:12px">No days selected means every day. End time may be earlier than start for overnight rules.</span></div>
+</div>
+</section>
+<section class="tab-panel" id="tab-categories" role="tabpanel">
+<div class="p"><h2>App and site categories</h2><div id="cats"></div>
+<div class="f"><input id="ck" placeholder="steam.exe or youtube"><select id="cv"><option>productive</option><option>neutral</option><option>distracting</option><option value="">remove</option></select><button id="setc">Save category</button></div></div>
+</section>
+<section class="tab-panel" id="tab-alerts" role="tabpanel">
+<div class="p"><h2>Alerts</h2><ul id="ev"></ul></div>
+</section>
+<section class="tab-panel" id="tab-activity" role="tabpanel">
+<div class="p"><h2>Observed network activity</h2><p style="color:var(--mute);margin-top:-6px">Hostnames observed from network connections, not exact browser history or full URLs. Entries are kept for at most 30 days.</p>
+<div class="f"><select id="activityDevice" aria-label="Filter by device"><option value="">All devices</option></select><input id="activitySearch" placeholder="Filter host or app" aria-label="Filter host or app"></div>
+<table><thead><tr><th>Time</th><th>Device</th><th>User</th><th>App</th><th>Observed host</th></tr></thead><tbody id="activityRows"></tbody></table></div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let auth=sessionStorage.getItem("bandwiseAuth")||"";
+const headers=()=>auth?{Authorization:"Basic "+auth,"Content-Type":"application/json"}:{"Content-Type":"application/json"};
+const api=(m,u,b)=>fetch(u,{method:m,headers:headers(),body:b?JSON.stringify(b):undefined}).then(async r=>{if(r.status==401)return showLogin();if(!r.ok){$("notice").textContent=await r.text();return} $("notice").textContent="";load()}).catch(e=>{$("notice").textContent="Request failed: "+e.message});
+let pol={Categories:{}},sel=new Set(),tgKey="",activityDeviceKey="",activityData=[];
+function showLogin(){auth="";sessionStorage.removeItem("bandwiseAuth");$("login").classList.remove("hidden");$("lp").focus()}
+async function load(){
+ try{const r=await fetch("/api/admin/state",{headers:headers()});if(r.status==401)return showLogin();const s=await r.json();pol=s.policy;$("login").classList.add("hidden");
+ const d=s.devices||[];const online=d.filter(x=>x.online).length;$("sum").textContent=online+" of "+d.length+" devices online";$("deviceStat").textContent=d.length;
+ $("dev").innerHTML=d.map(x=>{const t=(x.procs||[]).slice(0,4).map(p=>{const c=pc(p);return `<span class="tag ${c}">${E(p.name)} ${p.mbps.toFixed(1)}</span>`}).join(" ");
+  return `<tr><td>${E(x.hostname)}</td><td>${E(x.user)}</td><td>${x.online?"Online":"Offline"}</td><td>${x.totalMbps.toFixed(1)} Mbps</td><td>${t}</td></tr>`}).join("")||"<tr><td colspan=5>No devices yet. Install the agent on a PC.</td></tr>";
+ const key=d.map(x=>x.deviceId).join("|");if(key!==tgKey){tgKey=key;$("tg").innerHTML=d.map(x=>`<label class="tag"><input type="checkbox" value="${E(x.deviceId)}" ${sel.has(x.deviceId)?"checked":""} onchange="this.checked?sel.add(this.value):sel.delete(this.value)"> ${E(x.hostname)}</label>`).join("")}
+ if(key!==activityDeviceKey){const selected=$("activityDevice").value;activityDeviceKey=key;$("activityDevice").innerHTML='<option value="">All devices</option>'+d.map(x=>`<option value="${E(x.deviceId)}">${E(x.hostname)}</option>`).join("");$("activityDevice").value=selected}
+ $("ruleStat").textContent=(pol.rules||[]).filter(r=>r.enabled).length;$("rules").innerHTML=pol.rules.map(r=>{const dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],days=(r.days||[]).length?r.days.map(d=>dayNames[d]).join(", "):"every day",scope=r.processName?"app "+r.processName:"all apps";return `<div class="row"><input type="checkbox" ${r.enabled?"checked":""} onchange="api('PATCH','/api/admin/rules?id=${encodeURIComponent(r.id)}')" aria-label="Enable"><b>${E(r.name)}</b><span>${E(r.action)} ${r.action=="block"?"":E(r.limitMbps)+" Mbps"} · ${E(r.category)} · ${E(scope)} · ${E(r.from)}–${E(r.to)} · ${E(days)} · ${(r.targets||[]).length?E(r.targets.join(", ")):"all machines"}</span><button class="g" onclick="api('DELETE','/api/admin/rules?id=${encodeURIComponent(r.id)}')">Delete</button></div>`}).join("")||"No rules yet.";
+ $("cats").innerHTML=Object.entries(pol.categories).sort().map(([k,v])=>`<span class="tag ${v}">${E(k)}: ${E(v)}</span> `).join("");
+ const events=s.events||[];$("alertStat").textContent=events.length;$("ev").innerHTML=events.map(e=>`<li>${new Date(e.time).toLocaleTimeString()} ${E(e.msg)}</li>`).join("")||"<li>No alerts yet.</li>";
+ activityData=s.activity||[];renderActivity();
+ }catch(e){$("sum").textContent="Unable to load dashboard";console.error(e)}}
+function renderActivity(){const device=$("activityDevice").value,search=$("activitySearch").value.trim().toLowerCase();const rows=activityData.filter(a=>(!device||a.deviceId===device)&&(!search||[a.host,a.process,a.hostname,a.user].some(v=>String(v||"").toLowerCase().includes(search))));$("activityRows").innerHTML=rows.map(a=>`<tr><td>${new Date(a.time).toLocaleString()}</td><td>${E(a.hostname)}</td><td>${E(a.user)}</td><td>${E(a.process)}</td><td>${E(a.host)}</td></tr>`).join("")||`<tr><td colspan="5">${activityData.length?"No matching activity.":"No observed hosts yet."}</td></tr>`}
+function pc(p){const k=p.name.toLowerCase();if(pol.categories[k])return pol.categories[k];for(const h of p.hosts||[])for(const[key,v]of Object.entries(pol.categories))if(!key.endsWith(".exe")&&h.toLowerCase().includes(key))return v;return"neutral"}
+$("add").onclick=()=>{if(!$("n").value.trim())return $("n").focus();api("POST","/api/admin/rules",{name:$("n").value,category:$("c").value,processName:$("processName").value.trim(),from:$("a").value,to:$("b").value,days:[...document.querySelectorAll(".day-select:checked")].map(x=>Number(x.value)),action:$("x").value,limitMbps:+$("l").value,targets:[...sel]});$("n").value=""};
+$("setc").onclick=()=>{if($("ck").value.trim())api("POST","/api/admin/category",{Key:$("ck").value,Category:$("cv").value})};
+$("activityDevice").onchange=renderActivity;$("activitySearch").oninput=renderActivity;
+$("lb").onclick=()=>{auth=btoa($("lu").value+":"+$("lp").value);sessionStorage.setItem("bandwiseAuth",auth);$("lp").value="";load()};
+$("lp").onkeydown=e=>{if(e.key=="Enter")$("lb").click()};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(t=>{const active=t===b;t.classList.toggle("active",active);t.setAttribute("aria-selected",active)});document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab))});
+load();setInterval(load,3000);
+</script></body></html>
